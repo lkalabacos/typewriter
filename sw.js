@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studio-typewriter-v5';
+const CACHE_NAME = 'studio-typewriter-v6';
 const ART_CACHE = 'studio-typewriter-art-v1';
 const ASSETS = [
   './',
@@ -35,8 +35,9 @@ self.addEventListener('fetch', (event) => {
 
   // Cache public-domain museum artwork images for offline Warm-Up Mode
   const isMuseumImage =
-    url.hostname.includes('artic.edu') && url.pathname.includes('/iiif/') ||
-    url.hostname.includes('metmuseum.org') && url.pathname.includes('/CRDImages/');
+    (url.hostname.includes('artic.edu') && url.pathname.includes('/iiif/')) ||
+    (url.hostname.includes('metmuseum.org') && url.pathname.includes('/CRDImages/')) ||
+    url.hostname.includes('clevelandart.org');
 
   if (isMuseumImage) {
     event.respondWith(

@@ -2642,7 +2642,7 @@
           <div class="art-prompt-wrap">
             <div class="art-frame-box" id="art-frame-box">
               <div class="art-loading" id="art-loading">Fetching from museum archives…</div>
-              <img class="art-thumb" id="art-thumb" alt="Museum artwork prompt" style="display:none;" />
+              <img class="art-thumb" id="art-thumb" alt="Museum artwork prompt" referrerpolicy="no-referrer" style="display:none;" />
               <div class="art-tombstone-tip" id="art-tombstone-tip">
                 <div class="tomb-artist" id="tomb-artist"></div>
                 <div class="tomb-title" id="tomb-title"></div>
@@ -2678,7 +2678,7 @@
   <div class="art-lightbox" id="art-lightbox" aria-label="Artwork inspection view">
     <button class="lightbox-close" id="btn-lightbox-close" title="Close (Esc)">&times;</button>
     <div class="lightbox-inner">
-      <img class="lightbox-img" id="lightbox-img" alt="Museum artwork full view" />
+      <img class="lightbox-img" id="lightbox-img" alt="Museum artwork full view" referrerpolicy="no-referrer" />
       <div class="lightbox-placard">
         <div class="tomb-artist" id="lb-artist"></div>
         <div class="tomb-title" id="lb-title"></div>
@@ -4500,11 +4500,12 @@
         });
       }
 
-      // ----- 2. Museum Artwork (Art Institute of Chicago & The Met + Offline Cache) -----
+      // ----- 2. Museum Artwork (The Met v1.1, Art Institute of Chicago & Cleveland Museum + Offline Cache) -----
       const ART_QUERIES = [
         'landscape', 'night', 'interior', 'window', 'sea', 'winter', 'street',
         'portrait', 'bridge', 'forest', 'garden', 'harbor', 'moon', 'lamp',
-        'rain', 'room', 'still life', 'figure', 'train', 'cafe', 'river', 'mountain'
+        'rain', 'room', 'still life', 'figure', 'train', 'cafe', 'river', 'mountain',
+        'flowers', 'evening', 'snow', 'boat', 'shadow'
       ];
 
       function getCachedArtworks() {
@@ -4524,64 +4525,47 @@
           localStorage.setItem(ART_CACHE_KEY, JSON.stringify(list.slice(0, 24)));
         } catch {}
 
-        // Also ask browser Cache API to store image bytes for offline reuse
+        // Store image bytes in Cache API for offline reuse (no-referrer avoids museum WAF blocks)
         if ('caches' in window) {
           caches.open('studio-typewriter-art-v1').then((cache) => {
-            fetch(art.imageUrl, { mode: 'cors' })
+            fetch(art.imageUrl, { mode: 'no-cors', referrerPolicy: 'no-referrer' })
               .then((resp) => {
-                if (resp && resp.ok) cache.put(art.imageUrl, resp);
+                if (resp) cache.put(art.imageUrl, resp);
               })
-              .catch(() => {
-                fetch(art.imageUrl, { mode: 'no-cors' })
-                  .then((resp) => {
-                    if (resp) cache.put(art.imageUrl, resp);
-                  })
-                  .catch(() => {});
-              });
+              .catch(() => {});
           }).catch(() => {});
         }
       }
 
-      async function fetchFromArtInstitute() {
-        const q = ART_QUERIES[Math.floor(Math.random() * ART_QUERIES.length)];
-        const page = 1 + Math.floor(Math.random() * 3);
-        const url = `https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(q)}&query[term][is_public_domain]=true&fields=id,title,artist_display,date_display,medium_display,image_id&limit=18&page=${page}`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error('AIC request failed');
-        const json = await res.json();
-        const candidates = (json.data || []).filter((d) => d && d.image_id && d.title);
-        if (!candidates.length) throw new Error('No AIC candidates');
-        const pick = candidates[Math.floor(Math.random() * candidates.length)];
-        const artistLine = (pick.artist_display || 'Unknown Artist').split('\n')[0].trim();
-        return {
-          imageUrl: `https://www.artic.edu/iiif/2/${pick.image_id}/full/843,/0/default.jpg`,
-          artist: artistLine || 'Unknown Artist',
-          title: pick.title || 'Untitled',
-          date: pick.date_display || '',
-          medium: pick.medium_display || '',
-          museum: 'Art Institute of Chicago'
-        };
-      }
-
       async function fetchFromMetMuseum() {
         const q = ART_QUERIES[Math.floor(Math.random() * ART_QUERIES.length)];
-        const searchUrl = `https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isPublicDomain=true&q=${encodeURIComponent(q)}`;
-        const sRes = await fetch(searchUrl);
+        // Met retired /v1/search on Oct 1, 2026; /v1.1/search is the active paginated endpoint
+        const offset = Math.floor(Math.random() * 3) * 40;
+        const searchUrl = `https://collectionapi.metmuseum.org/public/collection/v1.1/search?q=${encodeURIComponent(q)}&hasImages=true&limit=100&offset=${offset}`;
+        let sRes = await fetch(searchUrl, { referrerPolicy: 'no-referrer' });
+        if (!sRes.ok && offset > 0) {
+          sRes = await fetch(`https://collectionapi.metmuseum.org/public/collection/v1.1/search?q=${encodeURIComponent(q)}&hasImages=true&limit=100`, { referrerPolicy: 'no-referrer' });
+        }
         if (!sRes.ok) throw new Error('Met search failed');
         const sJson = await sRes.json();
         const ids = sJson.objectIDs || [];
         if (!ids.length) throw new Error('No Met IDs');
 
-        // Try up to 4 random object IDs to guarantee a clean public-domain image
-        const poolCap = Math.min(ids.length, 160);
-        for (let attempt = 0; attempt < 4; attempt++) {
-          const objId = ids[Math.floor(Math.random() * poolCap)];
-          const oRes = await fetch(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${objId}`);
+        // Try up to 6 random object IDs to guarantee a public-domain work with an image
+        const tried = new Set();
+        const maxAttempts = Math.min(6, ids.length);
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const objId = ids[Math.floor(Math.random() * ids.length)];
+          if (tried.has(objId)) continue;
+          tried.add(objId);
+          // Individual object records remain on /v1/objects/{id}
+          const oRes = await fetch(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${objId}`, { referrerPolicy: 'no-referrer' });
           if (!oRes.ok) continue;
           const obj = await oRes.json();
-          if (obj && obj.isPublicDomain && obj.primaryImageSmall) {
+          const imgUrl = obj && (obj.primaryImageSmall || obj.primaryImage);
+          if (obj && obj.isPublicDomain && imgUrl) {
             return {
-              imageUrl: obj.primaryImageSmall,
+              imageUrl: imgUrl,
               artist: obj.artistDisplayName || obj.culture || 'Unknown Artist',
               title: obj.title || 'Untitled',
               date: obj.objectDate || '',
@@ -4593,13 +4577,85 @@
         throw new Error('No valid Met artwork');
       }
 
-      function renderArtworkPrompt(art) {
-        currentArt = art;
-        artFrameBox.classList.remove('loaded');
-        artLoading.style.display = 'block';
-        artLoading.textContent = 'Developing print…';
-        artThumb.style.display = 'none';
+      async function fetchFromArtInstitute() {
+        const q = ART_QUERIES[Math.floor(Math.random() * ART_QUERIES.length)];
+        const page = 1 + Math.floor(Math.random() * 4);
+        const paramsObj = {
+          q,
+          query: { term: { is_public_domain: true } },
+          fields: ['id', 'title', 'artist_display', 'date_display', 'medium_display', 'image_id', 'is_public_domain'],
+          limit: 20,
+          page
+        };
+        const searchUrl = `https://api.artic.edu/api/v1/artworks/search?params=${encodeURIComponent(JSON.stringify(paramsObj))}`;
+        let res = await fetch(searchUrl, { referrerPolicy: 'no-referrer' });
 
+        // Fallback to simple paginated listing endpoint if search params are throttled
+        if (!res.ok) {
+          const randPage = 1 + Math.floor(Math.random() * 120);
+          const listUrl = `https://api.artic.edu/api/v1/artworks?page=${randPage}&limit=30&fields=id,title,artist_display,date_display,medium_display,image_id,is_public_domain`;
+          res = await fetch(listUrl, { referrerPolicy: 'no-referrer' });
+        }
+        if (!res.ok) throw new Error('AIC request failed');
+
+        const json = await res.json();
+        const iiifBase = (json.config && json.config.iiif_url) || 'https://www.artic.edu/iiif/2';
+        const candidates = (json.data || []).filter((d) => d && d.image_id && d.title && d.is_public_domain !== false);
+        if (!candidates.length) throw new Error('No AIC candidates');
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const artistLine = (pick.artist_display || 'Unknown Artist').split('\n')[0].trim();
+        return {
+          imageUrl: `${iiifBase}/${pick.image_id}/full/843,/0/default.jpg`,
+          artist: artistLine || 'Unknown Artist',
+          title: pick.title || 'Untitled',
+          date: pick.date_display || '',
+          medium: pick.medium_display || '',
+          museum: 'Art Institute of Chicago'
+        };
+      }
+
+      async function fetchFromClevelandMuseum() {
+        const q = ART_QUERIES[Math.floor(Math.random() * ART_QUERIES.length)];
+        const skip = Math.floor(Math.random() * 25);
+        const url = `https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(q)}&cc0=1&has_image=1&limit=20&skip=${skip}`;
+        let res = await fetch(url, { referrerPolicy: 'no-referrer' });
+        if (!res.ok) throw new Error('CMA request failed');
+        const json = await res.json();
+        let candidates = (json.data || []).filter((d) => d && d.images && d.images.web && d.images.web.url);
+        if (!candidates.length && skip > 0) {
+          res = await fetch(`https://openaccess-api.clevelandart.org/api/artworks/?q=${encodeURIComponent(q)}&cc0=1&has_image=1&limit=20`, { referrerPolicy: 'no-referrer' });
+          if (res.ok) {
+            const j2 = await res.json();
+            candidates = (j2.data || []).filter((d) => d && d.images && d.images.web && d.images.web.url);
+          }
+        }
+        if (!candidates.length) throw new Error('No CMA candidates');
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const creator = (pick.creators && pick.creators[0] && pick.creators[0].description) ||
+          (pick.culture && pick.culture[0]) ||
+          'Unknown Artist';
+        return {
+          imageUrl: pick.images.web.url,
+          artist: creator,
+          title: pick.title || 'Untitled',
+          date: pick.creation_date || '',
+          medium: pick.technique || '',
+          museum: 'The Cleveland Museum of Art'
+        };
+      }
+
+      function preloadImageNoReferrer(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.referrerPolicy = 'no-referrer';
+          img.onload = () => resolve(url);
+          img.onerror = () => reject(new Error('Image failed to load'));
+          img.src = url;
+        });
+      }
+
+      function displayLoadedArtwork(art, hintText = 'Hover for museum placard · Click artwork to inspect up close') {
+        currentArt = art;
         const metaParts = [art.date, art.medium].filter(Boolean).join(' · ');
         tombArtist.textContent = art.artist || 'Unknown Artist';
         tombTitle.textContent = art.title || 'Untitled';
@@ -4611,25 +4667,15 @@
         lbMeta.textContent = tombMeta.textContent;
         lbMuseum.textContent = tombMuseum.textContent;
 
-        const token = artFetchToken;
-        const imgLoader = new Image();
-        imgLoader.onload = () => {
-          if (token !== artFetchToken) return;
-          artThumb.src = art.imageUrl;
-          lightboxImg.src = art.imageUrl;
-          artLoading.style.display = 'none';
-          artThumb.style.display = 'block';
-          artFrameBox.classList.add('loaded');
-          artSubhint.textContent = 'Hover for museum placard · Click artwork to inspect up close';
-          requestAnimationFrame(updateMechanics);
-        };
-        imgLoader.onerror = () => {
-          if (token !== artFetchToken) return;
-          artLoading.style.display = 'block';
-          artLoading.textContent = 'Could not load that print — click Shuffle to try another.';
-          artThumb.style.display = 'none';
-        };
-        imgLoader.src = art.imageUrl;
+        artThumb.referrerPolicy = 'no-referrer';
+        lightboxImg.referrerPolicy = 'no-referrer';
+        artThumb.src = art.imageUrl;
+        lightboxImg.src = art.imageUrl;
+        artLoading.style.display = 'none';
+        artThumb.style.display = 'block';
+        artFrameBox.classList.add('loaded');
+        artSubhint.textContent = hintText;
+        requestAnimationFrame(updateMechanics);
       }
 
       async function shuffleArtwork() {
@@ -4644,40 +4690,50 @@
           const cached = getCachedArtworks();
           if (cached.length) {
             const pick = pickRandom(cached, currentArt ? currentArt.imageUrl : null, 'imageUrl');
-            renderArtworkPrompt(pick);
-            artSubhint.textContent = 'Offline archive · Hover for placard · Click to inspect';
+            try {
+              await preloadImageNoReferrer(pick.imageUrl);
+              if (myToken !== artFetchToken) return;
+              displayLoadedArtwork(pick, 'Offline archive · Hover for placard · Click to inspect');
+            } catch {
+              if (myToken !== artFetchToken) return;
+              artLoading.textContent = 'Cached print unavailable offline — try Shuffle for another saved artwork.';
+            }
           } else {
             artLoading.textContent = 'Connect to Wi-Fi once to browse museum artworks — Words & Borrowed Line work offline anytime.';
           }
           return;
         }
 
-        // Alternate randomly between Art Institute of Chicago and The Met, with automatic fallback
-        const preferAIC = Math.random() < 0.6;
-        const fetchers = preferAIC
-          ? [fetchFromArtInstitute, fetchFromMetMuseum]
-          : [fetchFromMetMuseum, fetchFromArtInstitute];
+        // Shuffle order across The Met (v1.1), Art Institute of Chicago, and Cleveland Museum of Art
+        const fetchers = [fetchFromMetMuseum, fetchFromArtInstitute, fetchFromClevelandMuseum]
+          .sort(() => Math.random() - 0.5);
 
         for (const fn of fetchers) {
           try {
             const art = await fn();
             if (myToken !== artFetchToken) return;
+            artLoading.textContent = 'Developing print…';
+            await preloadImageNoReferrer(art.imageUrl);
+            if (myToken !== artFetchToken) return;
             saveArtworkToCache(art);
-            renderArtworkPrompt(art);
+            displayLoadedArtwork(art);
             return;
           } catch {}
         }
 
-        // Final fallback to local artwork cache if live museum APIs fail
+        // Final fallback to local artwork cache if all live museum APIs fail
         const cached = getCachedArtworks();
         if (myToken !== artFetchToken) return;
         if (cached.length) {
           const pick = pickRandom(cached, currentArt ? currentArt.imageUrl : null, 'imageUrl');
-          renderArtworkPrompt(pick);
-          artSubhint.textContent = 'Showing cached print · Hover for placard · Click to inspect';
-        } else {
-          artLoading.textContent = 'Museum archive temporarily unavailable — try Shuffle again in a moment.';
+          try {
+            await preloadImageNoReferrer(pick.imageUrl);
+            if (myToken !== artFetchToken) return;
+            displayLoadedArtwork(pick, 'Showing cached print · Hover for placard · Click to inspect');
+            return;
+          } catch {}
         }
+        artLoading.textContent = 'Museum archive temporarily unavailable — try Shuffle again in a moment.';
       }
 
       function openArtLightbox() {
