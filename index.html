@@ -107,7 +107,9 @@
     body.book-mode .hud,
     body.book-mode .platen-footer,
     body.book-mode .scroll-nav,
-    body.book-mode .scroll-track {
+    body.book-mode .scroll-track,
+    body.book-mode .warmup-dock,
+    body.book-mode .art-lightbox {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -117,7 +119,9 @@
     body.book-mode .hud *,
     body.book-mode .platen-footer *,
     body.book-mode .scroll-nav *,
-    body.book-mode .scroll-track * {
+    body.book-mode .scroll-track *,
+    body.book-mode .warmup-dock *,
+    body.book-mode .art-lightbox * {
       pointer-events: none !important;
     }
 
@@ -1884,6 +1888,635 @@
       transform: translate(-50%, 0);
     }
 
+
+    /* ==================== WARM-UP MODE & FLOATING PROMPT CARD ==================== */
+    .warmup-only {
+      display: none !important;
+    }
+
+    body.warmup-mode .warmup-only {
+      display: inline-flex !important;
+    }
+
+    body.warmup-mode .draft-only {
+      display: none !important;
+    }
+
+    .warmup-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(232, 167, 104, 0.18);
+      border: 1px solid rgba(232, 167, 104, 0.36);
+      color: #ffe2c2;
+      letter-spacing: 0.015em;
+    }
+
+    body[data-mood="daylight"] .warmup-pill-badge {
+      background: rgba(186, 118, 48, 0.14);
+      border-color: rgba(168, 104, 42, 0.32);
+      color: #6b3f14;
+    }
+
+    .hud-btn.accent-btn {
+      background: rgba(232, 167, 104, 0.22);
+      border-color: rgba(232, 167, 104, 0.48);
+      color: #ffe3c4;
+    }
+
+    .hud-btn.accent-btn:hover {
+      background: rgba(232, 167, 104, 0.34);
+      border-color: rgba(232, 167, 104, 0.65);
+    }
+
+    body[data-mood="daylight"] .hud-btn.accent-btn {
+      background: rgba(186, 118, 48, 0.18);
+      border-color: rgba(168, 104, 42, 0.38);
+      color: #6b3f14;
+    }
+
+    /* Floating Warm-Up Prompt Dock */
+    .warmup-dock {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translate3d(-50%, -8px, 0);
+      z-index: 28;
+      width: min(640px, calc(100vw - 44px));
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.28s;
+    }
+
+    body:not(.warmup-mode) .warmup-dock,
+    body:not(.warmup-mode) .warmup-dock * {
+      pointer-events: none !important;
+    }
+
+    body.warmup-mode .warmup-dock {
+      opacity: 1;
+      visibility: visible;
+      transform: translate3d(-50%, 0, 0);
+      pointer-events: auto;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
+    }
+
+    .warmup-card {
+      background: rgba(27, 29, 36, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 16px;
+      color: #f4efe8;
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      padding: 10px 14px 14px;
+      transition: padding 0.2s ease, border-radius 0.2s ease;
+    }
+
+    body[data-mood="daylight"] .warmup-card {
+      background: rgba(250, 249, 246, 0.84);
+      border-color: rgba(24, 28, 36, 0.11);
+      color: #212228;
+      box-shadow: 0 14px 36px rgba(24, 28, 36, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .warmup-dock.collapsed {
+      width: auto;
+    }
+
+    .warmup-dock.collapsed .warmup-card {
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .warmup-dock.collapsed .warmup-body,
+    .warmup-dock.collapsed .warmup-tabs,
+    .warmup-dock.collapsed .warmup-clear-btn {
+      display: none;
+    }
+
+    .warmup-collapsed-label {
+      display: none;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0 6px;
+      opacity: 0.88;
+      cursor: pointer;
+    }
+
+    .warmup-dock.collapsed .warmup-collapsed-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warmup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .warmup-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    body[data-mood="daylight"] .warmup-tabs {
+      background: rgba(24, 28, 36, 0.06);
+    }
+
+    .warmup-tab {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(244, 239, 232, 0.64);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    body[data-mood="daylight"] .warmup-tab {
+      color: rgba(33, 34, 40, 0.62);
+    }
+
+    .warmup-tab:hover {
+      color: inherit;
+    }
+
+    .warmup-tab.active {
+      background: rgba(232, 167, 104, 0.22);
+      color: #ffe3c4;
+    }
+
+    body[data-mood="daylight"] .warmup-tab.active {
+      background: rgba(186, 118, 48, 0.18);
+      color: #6b3f14;
+    }
+
+    .warmup-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .warmup-icon-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: inherit;
+      opacity: 0.78;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s, opacity 0.16s, transform 0.1s;
+    }
+
+    .warmup-icon-btn:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    body[data-mood="daylight"] .warmup-icon-btn:hover {
+      background: rgba(24, 28, 36, 0.07);
+    }
+
+    .warmup-icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .warmup-icon-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .warmup-body {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    body[data-mood="daylight"] .warmup-body {
+      border-top-color: rgba(24, 28, 36, 0.08);
+    }
+
+    .warmup-panel {
+      display: none;
+    }
+
+    .warmup-panel.active {
+      display: block;
+    }
+
+    /* ----- Panel 1: Three-Word Anchor ----- */
+    .word-anchors {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 4px 0 2px;
+    }
+
+    .word-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: help;
+      transition: background 0.2s, border-color 0.2s, opacity 0.2s, transform 0.15s;
+    }
+
+    body[data-mood="daylight"] .word-chip {
+      background: rgba(24, 28, 36, 0.05);
+      border-color: rgba(24, 28, 36, 0.11);
+    }
+
+    .word-chip:hover {
+      border-color: rgba(232, 167, 104, 0.55);
+      background: rgba(232, 167, 104, 0.12);
+    }
+
+    .word-chip .pos-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.52;
+      font-weight: 600;
+    }
+
+    .word-chip .anchor-word {
+      font-family: var(--book-font);
+      font-size: 17px;
+      letter-spacing: 0.015em;
+    }
+
+    .word-chip .check-mark {
+      display: none;
+      color: #8dd69d;
+      font-size: 12px;
+      margin-left: 1px;
+    }
+
+    .word-chip.used {
+      border-color: rgba(141, 214, 157, 0.45);
+      background: rgba(141, 214, 157, 0.12);
+    }
+
+    .word-chip.used .anchor-word {
+      text-decoration: line-through;
+      text-decoration-color: rgba(141, 214, 157, 0.72);
+      opacity: 0.72;
+    }
+
+    .word-chip.used .check-mark {
+      display: inline;
+    }
+
+    body[data-mood="daylight"] .word-chip.used {
+      border-color: rgba(45, 134, 68, 0.36);
+      background: rgba(45, 134, 68, 0.10);
+    }
+
+    body[data-mood="daylight"] .word-chip.used .check-mark {
+      color: #2d8644;
+    }
+
+    /* Crisp Hover Tooltip (shared style for Word Definitions & Borrowed Line Source) */
+    .hover-card-tip {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      width: 240px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(20, 22, 28, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f4efe8;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
+    }
+
+    .word-chip:hover .hover-card-tip,
+    .word-chip:focus .hover-card-tip,
+    .line-quote-wrap:hover .hover-card-tip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0s;
+    }
+
+    .tip-pos {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--accent);
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .warmup-subhint {
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.5;
+      margin-top: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    /* ----- Panel 2: Museum Artwork ----- */
+    .art-prompt-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .art-frame-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 190px;
+      min-height: 128px;
+      max-width: 100%;
+      padding: 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: zoom-in;
+      overflow: visible;
+    }
+
+    body[data-mood="daylight"] .art-frame-box {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: rgba(24, 28, 36, 0.12);
+    }
+
+    .art-thumb {
+      display: block;
+      max-height: 144px;
+      max-width: min(440px, 78vw);
+      width: auto;
+      height: auto;
+      border-radius: 5px;
+      object-fit: contain;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+
+    .art-frame-box:hover .art-thumb {
+      transform: scale(1.012);
+    }
+
+    .art-loading {
+      font-size: 12px;
+      opacity: 0.65;
+      padding: 28px 24px;
+      text-align: center;
+      max-width: 380px;
+      line-height: 1.5;
+    }
+
+    /* Hover Tombstone Placard beneath artwork frame */
+    .art-tombstone-tip {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      width: min(360px, 84vw);
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: rgba(18, 20, 26, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f3eee6;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.48);
+      text-align: left;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 90;
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+    }
+
+    .art-frame-box.loaded:hover .art-tombstone-tip {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0s;
+    }
+
+    .tomb-artist {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #faf6ef;
+      margin-bottom: 2px;
+    }
+
+    .tomb-title {
+      font-family: var(--book-font);
+      font-style: italic;
+      font-size: 13.5px;
+      color: #f4d2ab;
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .tomb-meta {
+      font-size: 11.5px;
+      color: rgba(226, 224, 218, 0.72);
+      line-height: 1.4;
+    }
+
+    .tomb-museum {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: rgba(226, 224, 218, 0.48);
+      margin-top: 6px;
+    }
+
+    /* Full-Screen Artwork Lightbox */
+    .art-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 88;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 28px;
+      background: rgba(12, 13, 18, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+    }
+
+    .art-lightbox:not(.open),
+    .art-lightbox:not(.open) * {
+      pointer-events: none !important;
+    }
+
+    .art-lightbox.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.24s ease, visibility 0s linear 0s;
+    }
+
+    .lightbox-inner {
+      max-width: min(920px, 92vw);
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 68vh;
+      border-radius: 6px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      background: #171920;
+      object-fit: contain;
+    }
+
+    .lightbox-placard {
+      max-width: 560px;
+      text-align: center;
+      color: #f3eee6;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* ----- Panel 3: Borrowed Line ----- */
+    .line-prompt-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 9px;
+      padding: 2px 6px;
+    }
+
+    .line-quote-wrap {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      cursor: help;
+      padding: 4px 10px;
+      border-radius: 8px;
+      transition: background 0.16s ease;
+    }
+
+    .line-quote-wrap:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    body[data-mood="daylight"] .line-quote-wrap:hover {
+      background: rgba(24, 28, 36, 0.05);
+    }
+
+    .borrowed-line-text {
+      font-family: var(--book-font);
+      font-size: 17.5px;
+      line-height: 1.48;
+      font-style: italic;
+      margin: 0;
+    }
+
+    .line-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .line-insert-btn {
+      appearance: none;
+      border: 1px solid rgba(232, 167, 104, 0.42);
+      background: rgba(232, 167, 104, 0.15);
+      color: #ffe3c4;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s;
+    }
+
+    .line-insert-btn:hover {
+      background: rgba(232, 167, 104, 0.28);
+      border-color: rgba(232, 167, 104, 0.65);
+    }
+
+    body[data-mood="daylight"] .line-insert-btn {
+      background: rgba(186, 118, 48, 0.14);
+      border-color: rgba(168, 104, 42, 0.35);
+      color: #6b3f14;
+    }
+
     /* ==================== PRINT / PDF MANUSCRIPT ==================== */
     #print-view {
       display: none;
@@ -1899,7 +2532,7 @@
         overflow: visible !important;
         height: auto !important;
       }
-      .stage, .book-stage, .hud, .platen-footer, .scroll-nav, .scroll-track, .backdrop, .drawer, .toast, .ink-caret, #caret-mirror, #book-measure-host {
+      .stage, .book-stage, .hud, .platen-footer, .scroll-nav, .scroll-track, .warmup-dock, .art-lightbox, .backdrop, .drawer, .toast, .ink-caret, #caret-mirror, #book-measure-host {
         display: none !important;
       }
       #print-view {
@@ -1925,18 +2558,23 @@
   <!-- Minimal Top HUD -->
   <header class="hud" aria-label="Controls">
     <div class="hud-group">
-      <button class="hud-btn" id="btn-drafts" title="Drafts Library (⌘K)">
+      <button class="hud-btn draft-only" id="btn-drafts" title="Drafts Library (⌘K)">
         <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
         <span>Drafts</span>
       </button>
       <input
         type="text"
         id="doc-title"
-        class="doc-title-input"
+        class="doc-title-input draft-only"
         value="Untitled Page"
         aria-label="Draft title"
         spellcheck="false"
       />
+      <button class="hud-btn warmup-only" id="btn-exit-warmup" title="Discard Warm-Up & Return to Draft (⌘U)">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+        <span>Back to Draft</span>
+      </button>
+      <span class="warmup-pill-badge warmup-only">Warm-Up Sheet</span>
       <span class="strict-badge">Strict Mode</span>
     </div>
 
@@ -1945,6 +2583,14 @@
         <span class="status-dot" id="status-dot"></span>
         <span id="status-text">Saved locally</span>
       </span>
+      <button class="hud-btn accent-btn warmup-only" id="btn-keep-warmup" title="Save this warm-up into your Drafts library">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save as Draft</span>
+      </button>
+      <button class="hud-btn draft-only" id="btn-warmup" title="Writing Warm-Up Sheet (⌘U)">
+        <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        <span>Warm-Up</span>
+      </button>
       <button class="hud-btn" id="btn-book" title="View as 3D Book (⌘B)">
         <svg viewBox="0 0 24 24"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v18H4.5A2.5 2.5 0 0 0 2 23.5v-18z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v18h7.5a2.5 2.5 0 0 1 2.5 2.5v-18z"/></svg>
         <span>Book</span>
@@ -1959,6 +2605,88 @@
       </button>
     </div>
   </header>
+
+  <!-- Floating Warm-Up Prompt Card -->
+  <aside class="warmup-dock" id="warmup-dock" aria-label="Writing Warm-Up Prompt">
+    <div class="warmup-card">
+      <div class="warmup-header">
+        <div class="warmup-tabs" id="warmup-tabs">
+          <button class="warmup-tab active" data-wmode="words">Words</button>
+          <button class="warmup-tab" data-wmode="art">Artwork</button>
+          <button class="warmup-tab" data-wmode="line">Borrowed Line</button>
+        </div>
+        <span class="warmup-collapsed-label" id="warmup-expand-label">Warm-Up Prompt</span>
+        <div class="warmup-actions">
+          <button class="warmup-icon-btn" id="btn-warmup-shuffle" title="Shuffle Prompt">
+            <svg viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            <span>Shuffle</span>
+          </button>
+          <button class="warmup-icon-btn warmup-clear-btn" id="btn-warmup-clear" title="Clear Warm-Up Sheet">
+            <span>Clear</span>
+          </button>
+          <button class="warmup-icon-btn" id="btn-warmup-collapse" title="Collapse or Expand Prompt">
+            <svg id="icon-warmup-collapse" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="warmup-body">
+        <!-- Panel 1: Three-Word Anchor -->
+        <div class="warmup-panel active" id="wpanel-words">
+          <div class="word-anchors" id="word-anchors"></div>
+          <div class="warmup-subhint">Hover any word for its definition · Weave all three into your sheet</div>
+        </div>
+
+        <!-- Panel 2: Museum Artwork -->
+        <div class="warmup-panel" id="wpanel-art">
+          <div class="art-prompt-wrap">
+            <div class="art-frame-box" id="art-frame-box">
+              <div class="art-loading" id="art-loading">Fetching from museum archives…</div>
+              <img class="art-thumb" id="art-thumb" alt="Museum artwork prompt" style="display:none;" />
+              <div class="art-tombstone-tip" id="art-tombstone-tip">
+                <div class="tomb-artist" id="tomb-artist"></div>
+                <div class="tomb-title" id="tomb-title"></div>
+                <div class="tomb-meta" id="tomb-meta"></div>
+                <div class="tomb-museum" id="tomb-museum"></div>
+              </div>
+            </div>
+            <div class="warmup-subhint" id="art-subhint">Hover for museum placard · Click artwork to inspect up close</div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Borrowed Line -->
+        <div class="warmup-panel" id="wpanel-line">
+          <div class="line-prompt-wrap">
+            <div class="line-quote-wrap" id="line-quote-wrap">
+              <p class="borrowed-line-text" id="borrowed-line-text"></p>
+              <div class="hover-card-tip" id="line-source-tip" style="width:270px;text-align:center;">
+                <div class="tip-pos">Source</div>
+                <div id="line-source-text"></div>
+              </div>
+            </div>
+            <div class="line-controls-row">
+              <button class="line-insert-btn" id="btn-insert-line">Insert line onto sheet</button>
+              <span class="warmup-subhint" style="margin:0;">Hover line for author &amp; work</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Museum Artwork Lightbox -->
+  <div class="art-lightbox" id="art-lightbox" aria-label="Artwork inspection view">
+    <button class="lightbox-close" id="btn-lightbox-close" title="Close (Esc)">&times;</button>
+    <div class="lightbox-inner">
+      <img class="lightbox-img" id="lightbox-img" alt="Museum artwork full view" />
+      <div class="lightbox-placard">
+        <div class="tomb-artist" id="lb-artist"></div>
+        <div class="tomb-title" id="lb-title"></div>
+        <div class="tomb-meta" id="lb-meta"></div>
+        <div class="tomb-museum" id="lb-museum"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Main Typewriter Stage -->
   <main class="stage" id="stage">
@@ -2014,7 +2742,7 @@
   <!-- Subtle Lower Platen Footer -->
   <footer class="platen-footer">
     <span id="word-count">0 words</span>
-    <span id="shortcut-hint">⌘K Drafts · ⌘B Book · ⌘, Studio · ⌘P Print PDF</span>
+    <span id="shortcut-hint">⌘K Drafts · ⌘U Warm-Up · ⌘B Book · ⌘, Studio</span>
   </footer>
 
   <!-- ==================== 3D BOOK MODE STAGE ==================== -->
@@ -2282,6 +3010,34 @@
       const btnDrafts = document.getElementById('btn-drafts');
       const btnSettings = document.getElementById('btn-settings');
       const btnBook = document.getElementById('btn-book');
+      const btnWarmup = document.getElementById('btn-warmup');
+      const btnExitWarmup = document.getElementById('btn-exit-warmup');
+      const btnKeepWarmup = document.getElementById('btn-keep-warmup');
+      const warmupDock = document.getElementById('warmup-dock');
+      const btnWarmupShuffle = document.getElementById('btn-warmup-shuffle');
+      const btnWarmupClear = document.getElementById('btn-warmup-clear');
+      const btnWarmupCollapse = document.getElementById('btn-warmup-collapse');
+      const iconWarmupCollapse = document.getElementById('icon-warmup-collapse');
+      const warmupExpandLabel = document.getElementById('warmup-expand-label');
+      const wordAnchorsEl = document.getElementById('word-anchors');
+      const artFrameBox = document.getElementById('art-frame-box');
+      const artLoading = document.getElementById('art-loading');
+      const artThumb = document.getElementById('art-thumb');
+      const artSubhint = document.getElementById('art-subhint');
+      const tombArtist = document.getElementById('tomb-artist');
+      const tombTitle = document.getElementById('tomb-title');
+      const tombMeta = document.getElementById('tomb-meta');
+      const tombMuseum = document.getElementById('tomb-museum');
+      const artLightbox = document.getElementById('art-lightbox');
+      const btnLightboxClose = document.getElementById('btn-lightbox-close');
+      const lightboxImg = document.getElementById('lightbox-img');
+      const lbArtist = document.getElementById('lb-artist');
+      const lbTitle = document.getElementById('lb-title');
+      const lbMeta = document.getElementById('lb-meta');
+      const lbMuseum = document.getElementById('lb-museum');
+      const borrowedLineText = document.getElementById('borrowed-line-text');
+      const lineSourceText = document.getElementById('line-source-text');
+      const btnInsertLine = document.getElementById('btn-insert-line');
       const btnSound = document.getElementById('btn-sound');
       const iconSoundOn = document.getElementById('icon-sound-on');
       const iconSoundOff = document.getElementById('icon-sound-off');
@@ -2381,6 +3137,22 @@
       let scrollHideTimer = null;
       let jumpAnimTimer = null;
       let isHoveringScrollNav = false;
+
+      // Warm-Up Mode state
+      const ART_CACHE_KEY = 'studio_typewriter_art_cache_v1';
+      const LINE_CACHE_KEY = 'studio_typewriter_line_cache_v1';
+      const WARMUP_WORDS = {"nouns": [{"w": "vestibule", "d": "A small antechamber or hall just inside the outer door of a building."}, {"w": "patina", "d": "A soft sheen or thin surface layer produced by age, use, or oxidation."}, {"w": "alibi", "d": "A claim or piece of evidence that one was elsewhere when an act occurred."}, {"w": "cistern", "d": "An underground tank or stone reservoir built to collect and hold rainwater."}, {"w": "cairn", "d": "A mound of rough stones stacked as a trail marker or memorial."}, {"w": "bellwether", "d": "Something that signals or leads an approaching shift or trend."}, {"w": "detritus", "d": "Loose fragments, debris, or waste left behind after wear or departure."}, {"w": "palimpsest", "d": "A manuscript or place where earlier layers remain faintly visible beneath new ones."}, {"w": "reliquary", "d": "A small container or shrine built to keep sacred or treasured remains."}, {"w": "solstice", "d": "Either of the two moments in the year when daylight reaches its longest or shortest extreme."}, {"w": "tinder", "d": "Dry, easily ignited material used to catch a first spark."}, {"w": "umbra", "d": "The darkest, innermost core of a shadow cast by an object."}, {"w": "wainscot", "d": "Wooden paneling lining the lower portion of an interior wall."}, {"w": "wraith", "d": "A pale, ghostlike figure or faint wisp of smoke and memory."}, {"w": "anchorage", "d": "A sheltered stretch of water where vessels can safely drop anchor."}, {"w": "belfry", "d": "The upper chamber of a tower where bells are hung."}, {"w": "colonnade", "d": "A long row of evenly spaced columns supporting a roof or walkway."}, {"w": "covenant", "d": "A formal, binding agreement or solemn promise between parties."}, {"w": "docket", "d": "An official register of pending cases, tasks, or labels attached to goods."}, {"w": "elegy", "d": "A poem or quiet reflection mourning someone or something lost."}, {"w": "estuary", "d": "The tidal mouth of a river where freshwater meets the sea."}, {"w": "filigree", "d": "Delicate ornamental work of fine twisted wire or intricate tracery."}, {"w": "foundry", "d": "A workshop or factory where metal is melted and cast into shapes."}, {"w": "harbinger", "d": "A person or sign that announces the approach of something to come."}, {"w": "heirloom", "d": "A prized object handed down through several generations of a family."}, {"w": "kiln", "d": "A brick oven or furnace used to bake clay, glass, or lime at high heat."}, {"w": "ledger", "d": "A bound book for recording accounts, tallies, or careful daily entries."}, {"w": "meridian", "d": "A high point of midday light, or an imaginary line running pole to pole."}, {"w": "monolith", "d": "A single massive upright stone or imposing, unbroken structure."}, {"w": "alcove", "d": "A recessed nook set back into the wall of a room or garden."}, {"w": "orrery", "d": "A clockwork mechanical model showing the motion of planets around the sun."}, {"w": "parapet", "d": "A low protective wall along the edge of a roof, balcony, or bridge."}, {"w": "quarry", "d": "A deep open pit excavated for stone—or an animal being pursued."}, {"w": "silt", "d": "Fine sand or clay carried by moving water and left behind as sediment."}, {"w": "spire", "d": "A tall, tapering conical or pyramidal peak atop a tower."}, {"w": "tallow", "d": "Rendered animal fat historically melted to make candles and soap."}, {"w": "threshold", "d": "The strip of wood or stone beneath a doorway; the verge of a new state."}, {"w": "vespers", "d": "An evening service of prayer or the quiet hour just before nightfall."}, {"w": "stairwell", "d": "The vertical shaft enclosing a flight of stairs inside a building."}, {"w": "porcelain", "d": "Fine, translucent white ceramic baked at high heat."}, {"w": "manifest", "d": "An itemized list of cargo or passengers carried on a ship or train."}, {"w": "garrison", "d": "Troops stationed in a town or fort, or the quarters where they live."}, {"w": "locket", "d": "A small hinged pendant worn on a chain to hold a portrait or keepsake."}, {"w": "veranda", "d": "A roofed open porch running along the outside of a house."}, {"w": "ballast", "d": "Heavy material placed in a vessel's hold to keep it steady in rough water."}], "verbs": [{"w": "pilfer", "d": "To steal small, seemingly insignificant things quietly over time."}, {"w": "linger", "d": "To stay in a place longer than necessary, reluctant to leave."}, {"w": "unravel", "d": "To undo twisted threads, or to work out a tangled mystery."}, {"w": "trespass", "d": "To enter someone's land, space, or privacy without permission."}, {"w": "hoard", "d": "To gather and hide away a secret store of objects or memories."}, {"w": "smolder", "d": "To burn slowly with smoke but no visible flame; to simmer quietly."}, {"w": "sever", "d": "To cut cleanly apart or bring a relationship to a sudden end."}, {"w": "beckon", "d": "To summon someone nearer with a quiet gesture or irresistible pull."}, {"w": "dredge", "d": "To scoop mud or forgotten objects up from the bottom of water or memory."}, {"w": "forage", "d": "To search widely through woods, shelves, or pockets for provisions."}, {"w": "glean", "d": "To gather small scraps of information or grain bit by bit."}, {"w": "kindle", "d": "To coax a small fire into flame, or awaken a dormant feeling."}, {"w": "lurch", "d": "To pitch forward or sideways with a sudden, unsteady movement."}, {"w": "pare", "d": "To trim away the outer skin or reduce something to its barest essentials."}, {"w": "quell", "d": "To calm, silence, or put down unrest or a rising fear."}, {"w": "ransack", "d": "To search through a room hurriedly, leaving everything upturned."}, {"w": "scavenge", "d": "To hunt through discarded things for whatever can still be used."}, {"w": "sift", "d": "To pass through a fine mesh in order to separate out what matters."}, {"w": "slake", "d": "To satisfy a sharp thirst or cool hot lime with water."}, {"w": "solder", "d": "To join two pieces of metal together with a thin seam of melted alloy."}, {"w": "stanch", "d": "To stop or check the flow of liquid, blood, or loss."}, {"w": "sunder", "d": "To split apart forcefully into separate halves."}, {"w": "tether", "d": "To tie an animal or object to a fixed point so it cannot drift far."}, {"w": "thrum", "d": "To make a steady, low humming or rhythmic vibrating sound."}, {"w": "unearth", "d": "To dig up something buried in soil or hidden in an archive."}, {"w": "wane", "d": "To shrink gradually in brightness, strength, or fullness."}, {"w": "whittle", "d": "To carve thin shavings off wood with a pocketknife, or slowly wear down."}, {"w": "wrest", "d": "To pull something away by force or extract an answer with effort."}, {"w": "burnish", "d": "To polish metal or wood by rubbing until it takes on a warm luster."}, {"w": "coax", "d": "To persuade gently and patiently until something yields or starts working."}, {"w": "decipher", "d": "To make sense of faded handwriting, a code, or an unclear motive."}, {"w": "etch", "d": "To cut fine lines into metal, glass, or memory so they remain permanent."}, {"w": "falter", "d": "To lose steady footing, momentum, or certainty mid-step."}, {"w": "hunker", "d": "To squat low or settle in defensively against weather or trouble."}, {"w": "malinger", "d": "To linger or feign illness in order to escape duty."}, {"w": "rummage", "d": "To search unsystematically through a cluttered drawer or trunk."}, {"w": "saunter", "d": "To walk in a slow, unhurried, and relaxed manner."}, {"w": "skulk", "d": "To keep out of sight, moving stealthily along walls or shadows."}, {"w": "tarnish", "d": "To lose surface shine through air or moisture; to dull a reputation."}, {"w": "wade", "d": "To walk steadily through shallow water, tall grass, or thick paperwork."}, {"w": "weather", "d": "To endure exposure to wind and rain, or come safely through a storm."}, {"w": "barter", "d": "To trade one thing directly for another without using money."}, {"w": "eavesdrop", "d": "To listen secretly to a private conversation from just out of sight."}, {"w": "scrawl", "d": "To write quickly and carelessly in hurried, uneven strokes."}, {"w": "stow", "d": "To pack something neatly out of the way for a journey or season."}], "adjectives": [{"w": "brittle", "d": "Hard yet liable to snap or shatter cleanly under slight pressure."}, {"w": "lukewarm", "d": "Only faintly warm, or showing half-hearted enthusiasm."}, {"w": "lambent", "d": "Glowing or flickering softly across a surface without harsh glare."}, {"w": "crepuscular", "d": "Of or belonging to twilight, dim light, and the edge of dusk."}, {"w": "tarnished", "d": "Dulled and darkened on the surface by time and open air."}, {"w": "threadbare", "d": "Worn so thin that the weave beneath shows through."}, {"w": "acrid", "d": "Sharp, bitter, and unpleasantly stinging to the nose or throat."}, {"w": "austere", "d": "Strict, unadorned, and stripped of all comfort or ornament."}, {"w": "brackish", "d": "Slightly salty and murky, as where river water mixes with the sea."}, {"w": "candid", "d": "Direct, unguarded, and honest without rehearsed polish."}, {"w": "diaphanous", "d": "So sheer and delicate that light passes right through it."}, {"w": "dour", "d": "Stern, unsmiling, and stubbornly gloomy in manner."}, {"w": "errant", "d": "Straying off course from the expected path or proper place."}, {"w": "feral", "d": "Untamed or having returned to a wild state after once being kept."}, {"w": "furtive", "d": "Quick, sidelong, and trying hard not to attract notice."}, {"w": "gaunt", "d": "Lean and angular from hunger, age, or exposure to the wind."}, {"w": "gilded", "d": "Covered thinly with gold leaf, or given a bright deceptive finish."}, {"w": "inert", "d": "Still, heavy, and lacking the energy or will to move."}, {"w": "laconic", "d": "Using remarkably few words; brief to the point of dryness."}, {"w": "leaden", "d": "Dull grey in color, or slow and weighed down like heavy metal."}, {"w": "limpid", "d": "Completely clear and calm, like still water or plain prose."}, {"w": "mottled", "d": "Marked with irregular patches of differing light, shade, or color."}, {"w": "ochre", "d": "Earthy yellow-brown, the warm pigment of clay and dry ironstone."}, {"w": "opaque", "d": "Clouded and impossible to see through or easily understand."}, {"w": "pallid", "d": "Unusually pale and drained of color or vitality."}, {"w": "plangent", "d": "Deep, resonant, and carrying a mournful ring like a distant bell."}, {"w": "quiescent", "d": "In a temporary state of quiet stillness or dormancy."}, {"w": "sallow", "d": "Having a faded, yellowish-pale complexion or dim tint."}, {"w": "sparse", "d": "Thinly scattered, leaving wide stretches of empty space between."}, {"w": "stark", "d": "Sharply outlined, bare, and impossible to soften or ignore."}, {"w": "taut", "d": "Pulled tight without slack, or tense with held-in feeling."}, {"w": "tepid", "d": "Barely warm; neither hot nor cold, lacking vigor."}, {"w": "vermilion", "d": "A vivid, brilliant red leaning slightly toward orange."}, {"w": "weathered", "d": "Shaped, faded, and roughened by long exposure to open air."}, {"w": "wry", "d": "Dryly humorous, twisted slightly askew with quiet irony."}, {"w": "halcyon", "d": "Calm, golden, and peacefully unhurried, often remembered from the past."}, {"w": "unvarnished", "d": "Left bare without a glossy coat; plain and unembellished."}, {"w": "sodden", "d": "Soaked completely through with water and heavy with damp."}, {"w": "faint", "d": "Barely audible or visible, fading toward the edge of perception."}, {"w": "oblique", "d": "Slanted at an angle, or hinting at something rather than stating it outright."}, {"w": "crisp", "d": "Cool, bracing, and cleanly defined at the edges."}, {"w": "ramshackle", "d": "Loosely built and leaning as though ready to come apart."}, {"w": "unruly", "d": "Refusing to lie flat or obey order; tangled and spirited."}, {"w": "hushed", "d": "Quiet and lowered in volume, as if waiting for something to happen."}, {"w": "parched", "d": "Baked dry from heat or long thirst."}]};
+      const PUBLIC_DOMAIN_LINES = [{"text": "Call me Ishmael.", "author": "Herman Melville", "work": "Moby-Dick (1851)"}, {"text": "There was no possibility of taking a walk that day.", "author": "Charlotte Brontë", "work": "Jane Eyre (1847)"}, {"text": "I have just returned from a visit to my landlord—the solitary neighbour that I shall be troubled with.", "author": "Emily Brontë", "work": "Wuthering Heights (1847)"}, {"text": "Marley was dead: to begin with.", "author": "Charles Dickens", "work": "A Christmas Carol (1843)"}, {"text": "Whether I shall turn out to be the hero of my own life, or whether that station will be held by anybody else, these pages must show.", "author": "Charles Dickens", "work": "David Copperfield (1850)"}, {"text": "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.", "author": "Jane Austen", "work": "Pride and Prejudice (1813)"}, {"text": "You will rejoice to hear that no disaster has accompanied the commencement of an enterprise which you have regarded with such evil forebodings.", "author": "Mary Shelley", "work": "Frankenstein (1818)"}, {"text": "True!—nervous—very, very dreadfully nervous I had been and am; but why will you say that I am mad?", "author": "Edgar Allan Poe", "work": "The Tell-Tale Heart (1843)"}, {"text": "During the whole of a dull, dark, and soundless day in the autumn of the year, when the clouds hung oppressively low in the heavens, I had been passing alone, on horseback, through a singularly dreary tract of country.", "author": "Edgar Allan Poe", "work": "The Fall of the House of Usher (1839)"}, {"text": "The Nellie, a cruising yawl, swung to her anchor without a flutter of the sails, and was at rest.", "author": "Joseph Conrad", "work": "Heart of Darkness (1899)"}, {"text": "The studio was filled with the rich odour of roses, and when the light summer wind stirred amidst the trees of the garden, there came through the open door the heavy scent of the lilac.", "author": "Oscar Wilde", "work": "The Picture of Dorian Gray (1890)"}, {"text": "Mr. Utterson the lawyer was a man of a rugged countenance that was never lighted by a smile.", "author": "Robert Louis Stevenson", "work": "Strange Case of Dr Jekyll and Mr Hyde (1886)"}, {"text": "On an exceptionally hot evening early in July a young man came out of the garret in which he lodged in S. Place and walked slowly, as though in hesitation, towards K. bridge.", "author": "Fyodor Dostoevsky", "work": "Crime and Punishment (1866)"}, {"text": "I am a sick man. . . . I am a spiteful man.", "author": "Fyodor Dostoevsky", "work": "Notes from Underground (1864)"}, {"text": "It is very seldom that mere ordinary people like John and myself secure ancestral halls for the summer.", "author": "Charlotte Perkins Gilman", "work": "The Yellow Wallpaper (1892)"}, {"text": "Knowing that Mrs. Mallard was afflicted with a heart trouble, great care was taken to break to her as gently as possible the news of her husband’s death.", "author": "Kate Chopin", "work": "The Story of an Hour (1894)"}, {"text": "A green and yellow parrot, which hung in a cage outside the door, kept repeating over and over: “Allez vous-en! Allez vous-en! Sapristi! That’s all right!”", "author": "Kate Chopin", "work": "The Awakening (1899)"}, {"text": "I had the story, bit by bit, from various people, and, as generally happens in such cases, each time it was a different story.", "author": "Edith Wharton", "work": "Ethan Frome (1911)"}, {"text": "The story had held us, round the fire, sufficiently breathless, but except the obvious remark that it was gruesome, as, on Christmas Eve in an old house, a strange tale should essentially be, I remember no comment uttered till somebody happened to say that it was the only case he had met in which such a visitation had fallen on a child.", "author": "Henry James", "work": "The Turn of the Screw (1898)"}, {"text": "As Gregor Samsa awoke one morning from uneasy dreams he found himself transformed in his bed into a gigantic insect.", "author": "Franz Kafka (trans. David Wyllie)", "work": "The Metamorphosis (1915)"}, {"text": "Tell all the truth but tell it slant —", "author": "Emily Dickinson", "work": "Poems (c. 1868)"}, {"text": "I dwell in Possibility —", "author": "Emily Dickinson", "work": "Poems (c. 1862)"}, {"text": "Season of mists and mellow fruitfulness,", "author": "John Keats", "work": "To Autumn (1819)"}, {"text": "I celebrate myself, and sing myself,", "author": "Walt Whitman", "work": "Song of Myself (1855)"}, {"text": "Turning and turning in the widening gyre", "author": "W. B. Yeats", "work": "The Second Coming (1919)"}, {"text": "Two roads diverged in a yellow wood,", "author": "Robert Frost", "work": "The Road Not Taken (1916)"}, {"text": "Something there is that doesn’t love a wall,", "author": "Robert Frost", "work": "Mending Wall (1914)"}, {"text": "Let us go then, you and I, when the evening is spread out against the sky", "author": "T. S. Eliot", "work": "The Love Song of J. Alfred Prufrock (1915)"}];
+
+      let isWarmupMode = false;
+      let warmupTab = 'words'; // 'words' | 'art' | 'line'
+      let warmupCollapsed = false;
+      let savedDraftSnapshot = null; // restores exact draft + cursor on exit
+      let currentWords = [];
+      let currentArt = null;
+      let artFetchToken = 0;
+      let currentLine = null;
+      let lineFetchInFlight = false;
 
       // Book Mode state
       let isBookMode = false;
@@ -2970,7 +3742,9 @@
         const baseSheetTop = targetBaselineY - glyphBottom;
 
         // Compute scroll bounds across the full draft height
-        const topPadding = 92;
+        const topPadding = (isWarmupMode && !warmupCollapsed)
+          ? Math.max(130, (warmupDock.getBoundingClientRect().bottom || 180) + 22)
+          : 92;
         const totalTextBottom = Math.max(glyphBottom, rawTextHeight);
         const bottomTarget = targetBaselineY - totalTextBottom;
         const isLongDraft = totalTextBottom > (targetBaselineY - topPadding);
@@ -3240,7 +4014,7 @@
 
       function buildPaginatedBook() {
         const { pageW, pageH } = computeBookDimensions();
-        const draftTitle = (docTitleInput.value.trim() || 'Untitled Page');
+        const draftTitle = isWarmupMode ? 'Warm-Up Sheet' : (docTitleInput.value.trim() || 'Untitled Page');
         const rawText = editor.value || '';
 
         bookCoverTitle.textContent = draftTitle;
@@ -3655,6 +4429,483 @@
         renderCurrentSpread();
       }
 
+      // ==================== WARM-UP MODE (WORDS · ARTWORK · BORROWED LINE) ====================
+      function pickRandom(arr, excludeVal = null, key = null) {
+        if (!arr || !arr.length) return null;
+        if (arr.length === 1) return arr[0];
+        for (let tries = 0; tries < 8; tries++) {
+          const item = arr[Math.floor(Math.random() * arr.length)];
+          const v = key ? item[key] : item;
+          if (v !== excludeVal) return item;
+        }
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // ----- 1. Three-Word Anchor -----
+      function shuffleWords() {
+        const prevNoun = currentWords[0] ? currentWords[0].w : null;
+        const prevVerb = currentWords[1] ? currentWords[1].w : null;
+        const prevAdj = currentWords[2] ? currentWords[2].w : null;
+
+        const noun = pickRandom(WARMUP_WORDS.nouns, prevNoun, 'w');
+        const verb = pickRandom(WARMUP_WORDS.verbs, prevVerb, 'w');
+        const adj = pickRandom(WARMUP_WORDS.adjectives, prevAdj, 'w');
+
+        currentWords = [
+          { pos: 'Noun', w: noun.w, d: noun.d },
+          { pos: 'Verb', w: verb.w, d: verb.d },
+          { pos: 'Adjective', w: adj.w, d: adj.d }
+        ];
+        renderWordAnchors();
+      }
+
+      function wordUsedInText(word, text) {
+        if (!text || !word) return false;
+        const lower = word.toLowerCase();
+        // Match base word and common English inflections (s, es, ed, d, ing, er, est, ly)
+        const stem = lower.endsWith('e') && lower.length > 3 ? lower.slice(0, -1) : lower;
+        const escapedBase = lower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const escapedStem = stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b(?:${escapedBase}(?:s|es|ed|d|ing|er|est|ly)?|${escapedStem}(?:ed|ing|er|est|ied|ies))\\b`, 'i');
+        return re.test(text);
+      }
+
+      function renderWordAnchors() {
+        wordAnchorsEl.innerHTML = '';
+        currentWords.forEach((item) => {
+          const chip = document.createElement('div');
+          chip.className = 'word-chip';
+          chip.tabIndex = 0;
+          chip.dataset.word = item.w;
+          chip.innerHTML = `
+            <span class="pos-tag">${escapeHtml(item.pos)}</span>
+            <span class="anchor-word">${escapeHtml(item.w)}</span>
+            <span class="check-mark" aria-hidden="true">&#10003;</span>
+            <div class="hover-card-tip" role="tooltip">
+              <div class="tip-pos">${escapeHtml(item.pos)}</div>
+              <div>${escapeHtml(item.d)}</div>
+            </div>
+          `;
+          wordAnchorsEl.appendChild(chip);
+        });
+        updateWordAnchorMatches();
+      }
+
+      function updateWordAnchorMatches() {
+        if (!isWarmupMode) return;
+        const txt = editor.value || '';
+        wordAnchorsEl.querySelectorAll('.word-chip').forEach((chip) => {
+          const used = wordUsedInText(chip.dataset.word, txt);
+          chip.classList.toggle('used', used);
+        });
+      }
+
+      // ----- 2. Museum Artwork (Art Institute of Chicago & The Met + Offline Cache) -----
+      const ART_QUERIES = [
+        'landscape', 'night', 'interior', 'window', 'sea', 'winter', 'street',
+        'portrait', 'bridge', 'forest', 'garden', 'harbor', 'moon', 'lamp',
+        'rain', 'room', 'still life', 'figure', 'train', 'cafe', 'river', 'mountain'
+      ];
+
+      function getCachedArtworks() {
+        try {
+          const list = JSON.parse(localStorage.getItem(ART_CACHE_KEY) || '[]');
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveArtworkToCache(art) {
+        if (!art || !art.imageUrl) return;
+        const list = getCachedArtworks().filter((x) => x.imageUrl !== art.imageUrl);
+        list.unshift(art);
+        try {
+          localStorage.setItem(ART_CACHE_KEY, JSON.stringify(list.slice(0, 24)));
+        } catch {}
+
+        // Also ask browser Cache API to store image bytes for offline reuse
+        if ('caches' in window) {
+          caches.open('studio-typewriter-art-v1').then((cache) => {
+            fetch(art.imageUrl, { mode: 'cors' })
+              .then((resp) => {
+                if (resp && resp.ok) cache.put(art.imageUrl, resp);
+              })
+              .catch(() => {
+                fetch(art.imageUrl, { mode: 'no-cors' })
+                  .then((resp) => {
+                    if (resp) cache.put(art.imageUrl, resp);
+                  })
+                  .catch(() => {});
+              });
+          }).catch(() => {});
+        }
+      }
+
+      async function fetchFromArtInstitute() {
+        const q = ART_QUERIES[Math.floor(Math.random() * ART_QUERIES.length)];
+        const page = 1 + Math.floor(Math.random() * 3);
+        const url = `https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(q)}&query[term][is_public_domain]=true&fields=id,title,artist_display,date_display,medium_display,image_id&limit=18&page=${page}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('AIC request failed');
+        const json = await res.json();
+        const candidates = (json.data || []).filter((d) => d && d.image_id && d.title);
+        if (!candidates.length) throw new Error('No AIC candidates');
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const artistLine = (pick.artist_display || 'Unknown Artist').split('\n')[0].trim();
+        return {
+          imageUrl: `https://www.artic.edu/iiif/2/${pick.image_id}/full/843,/0/default.jpg`,
+          artist: artistLine || 'Unknown Artist',
+          title: pick.title || 'Untitled',
+          date: pick.date_display || '',
+          medium: pick.medium_display || '',
+          museum: 'Art Institute of Chicago'
+        };
+      }
+
+      async function fetchFromMetMuseum() {
+        const q = ART_QUERIES[Math.floor(Math.random() * ART_QUERIES.length)];
+        const searchUrl = `https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&isPublicDomain=true&q=${encodeURIComponent(q)}`;
+        const sRes = await fetch(searchUrl);
+        if (!sRes.ok) throw new Error('Met search failed');
+        const sJson = await sRes.json();
+        const ids = sJson.objectIDs || [];
+        if (!ids.length) throw new Error('No Met IDs');
+
+        // Try up to 4 random object IDs to guarantee a clean public-domain image
+        const poolCap = Math.min(ids.length, 160);
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const objId = ids[Math.floor(Math.random() * poolCap)];
+          const oRes = await fetch(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${objId}`);
+          if (!oRes.ok) continue;
+          const obj = await oRes.json();
+          if (obj && obj.isPublicDomain && obj.primaryImageSmall) {
+            return {
+              imageUrl: obj.primaryImageSmall,
+              artist: obj.artistDisplayName || obj.culture || 'Unknown Artist',
+              title: obj.title || 'Untitled',
+              date: obj.objectDate || '',
+              medium: obj.medium || '',
+              museum: 'The Metropolitan Museum of Art'
+            };
+          }
+        }
+        throw new Error('No valid Met artwork');
+      }
+
+      function renderArtworkPrompt(art) {
+        currentArt = art;
+        artFrameBox.classList.remove('loaded');
+        artLoading.style.display = 'block';
+        artLoading.textContent = 'Developing print…';
+        artThumb.style.display = 'none';
+
+        const metaParts = [art.date, art.medium].filter(Boolean).join(' · ');
+        tombArtist.textContent = art.artist || 'Unknown Artist';
+        tombTitle.textContent = art.title || 'Untitled';
+        tombMeta.textContent = metaParts;
+        tombMuseum.textContent = art.museum || '';
+
+        lbArtist.textContent = tombArtist.textContent;
+        lbTitle.textContent = tombTitle.textContent;
+        lbMeta.textContent = tombMeta.textContent;
+        lbMuseum.textContent = tombMuseum.textContent;
+
+        const token = artFetchToken;
+        const imgLoader = new Image();
+        imgLoader.onload = () => {
+          if (token !== artFetchToken) return;
+          artThumb.src = art.imageUrl;
+          lightboxImg.src = art.imageUrl;
+          artLoading.style.display = 'none';
+          artThumb.style.display = 'block';
+          artFrameBox.classList.add('loaded');
+          artSubhint.textContent = 'Hover for museum placard · Click artwork to inspect up close';
+          requestAnimationFrame(updateMechanics);
+        };
+        imgLoader.onerror = () => {
+          if (token !== artFetchToken) return;
+          artLoading.style.display = 'block';
+          artLoading.textContent = 'Could not load that print — click Shuffle to try another.';
+          artThumb.style.display = 'none';
+        };
+        imgLoader.src = art.imageUrl;
+      }
+
+      async function shuffleArtwork() {
+        const myToken = ++artFetchToken;
+        artFrameBox.classList.remove('loaded');
+        artThumb.style.display = 'none';
+        artLoading.style.display = 'block';
+        artLoading.textContent = 'Fetching from museum archives…';
+
+        // If offline, pull from locally cached artworks
+        if (!navigator.onLine) {
+          const cached = getCachedArtworks();
+          if (cached.length) {
+            const pick = pickRandom(cached, currentArt ? currentArt.imageUrl : null, 'imageUrl');
+            renderArtworkPrompt(pick);
+            artSubhint.textContent = 'Offline archive · Hover for placard · Click to inspect';
+          } else {
+            artLoading.textContent = 'Connect to Wi-Fi once to browse museum artworks — Words & Borrowed Line work offline anytime.';
+          }
+          return;
+        }
+
+        // Alternate randomly between Art Institute of Chicago and The Met, with automatic fallback
+        const preferAIC = Math.random() < 0.6;
+        const fetchers = preferAIC
+          ? [fetchFromArtInstitute, fetchFromMetMuseum]
+          : [fetchFromMetMuseum, fetchFromArtInstitute];
+
+        for (const fn of fetchers) {
+          try {
+            const art = await fn();
+            if (myToken !== artFetchToken) return;
+            saveArtworkToCache(art);
+            renderArtworkPrompt(art);
+            return;
+          } catch {}
+        }
+
+        // Final fallback to local artwork cache if live museum APIs fail
+        const cached = getCachedArtworks();
+        if (myToken !== artFetchToken) return;
+        if (cached.length) {
+          const pick = pickRandom(cached, currentArt ? currentArt.imageUrl : null, 'imageUrl');
+          renderArtworkPrompt(pick);
+          artSubhint.textContent = 'Showing cached print · Hover for placard · Click to inspect';
+        } else {
+          artLoading.textContent = 'Museum archive temporarily unavailable — try Shuffle again in a moment.';
+        }
+      }
+
+      function openArtLightbox() {
+        if (!currentArt || !artFrameBox.classList.contains('loaded')) return;
+        artLightbox.classList.add('open');
+      }
+
+      function closeArtLightbox() {
+        artLightbox.classList.remove('open');
+      }
+
+      // ----- 3. Borrowed Line (100% Real Literature: Public-Domain Classics + Live PoetryDB) -----
+      function getCachedPoetryLines() {
+        try {
+          const list = JSON.parse(localStorage.getItem(LINE_CACHE_KEY) || '[]');
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function savePoetryLineToCache(lineObj) {
+        if (!lineObj || !lineObj.text) return;
+        const list = getCachedPoetryLines().filter((x) => x.text !== lineObj.text);
+        list.unshift(lineObj);
+        try {
+          localStorage.setItem(LINE_CACHE_KEY, JSON.stringify(list.slice(0, 60)));
+        } catch {}
+      }
+
+      async function fetchRealLineFromPoetryDB() {
+        const res = await fetch('https://poetrydb.org/random/1');
+        if (!res.ok) throw new Error('PoetryDB failed');
+        const data = await res.json();
+        const poem = Array.isArray(data) ? data[0] : null;
+        if (!poem || !Array.isArray(poem.lines)) throw new Error('No poem lines');
+
+        // Pick a genuine evocative line (prefer opening line if crisp, otherwise a clean mid-length line)
+        const cleaned = poem.lines
+          .map((l) => (l || '').replace(/\s+/g, ' ').trim())
+          .filter((l) => l.length >= 24 && l.length <= 135 && /[a-zA-Z]{4,}/.test(l));
+        if (!cleaned.length) throw new Error('No usable line');
+
+        const firstFew = cleaned.slice(0, Math.min(4, cleaned.length));
+        const chosen = firstFew[Math.floor(Math.random() * firstFew.length)];
+        return {
+          text: chosen,
+          author: poem.author || 'Unknown Poet',
+          work: poem.title || 'Untitled Poem'
+        };
+      }
+
+      function renderBorrowedLine(item) {
+        currentLine = item;
+        borrowedLineText.textContent = `\u201C${item.text}\u201D`;
+        lineSourceText.textContent = `${item.author} \u2014 ${item.work}`;
+      }
+
+      async function shuffleBorrowedLine() {
+        // Combine verified public-domain classics + any previously cached PoetryDB lines
+        const localPool = [...PUBLIC_DOMAIN_LINES, ...getCachedPoetryLines()];
+        const immediatePick = pickRandom(localPool, currentLine ? currentLine.text : null, 'text');
+
+        // Half the time when online, fetch a fresh real poetic line from PoetryDB; otherwise use instant local literary pool
+        if (navigator.onLine && !lineFetchInFlight && Math.random() < 0.55) {
+          lineFetchInFlight = true;
+          borrowedLineText.textContent = 'Opening the anthology…';
+          lineSourceText.textContent = '';
+          try {
+            const liveLine = await fetchRealLineFromPoetryDB();
+            savePoetryLineToCache(liveLine);
+            renderBorrowedLine(liveLine);
+          } catch {
+            if (immediatePick) renderBorrowedLine(immediatePick);
+          } finally {
+            lineFetchInFlight = false;
+          }
+        } else if (immediatePick) {
+          renderBorrowedLine(immediatePick);
+          // Quietly pre-warm cache with a fresh PoetryDB line in background if online
+          if (navigator.onLine && !lineFetchInFlight && getCachedPoetryLines().length < 25) {
+            lineFetchInFlight = true;
+            fetchRealLineFromPoetryDB()
+              .then((liveLine) => savePoetryLineToCache(liveLine))
+              .catch(() => {})
+              .finally(() => { lineFetchInFlight = false; });
+          }
+        }
+      }
+
+      // ----- Warm-Up Mode Lifecycle (Fresh Disposable Sheet) -----
+      function setWarmupTab(tabName) {
+        warmupTab = tabName;
+        document.querySelectorAll('#warmup-tabs .warmup-tab').forEach((b) => {
+          b.classList.toggle('active', b.dataset.wmode === tabName);
+        });
+        document.querySelectorAll('.warmup-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === `wpanel-${tabName}`);
+        });
+
+        if (tabName === 'words' && !currentWords.length) shuffleWords();
+        if (tabName === 'art' && !currentArt) shuffleArtwork();
+        if (tabName === 'line' && !currentLine) shuffleBorrowedLine();
+
+        requestAnimationFrame(updateMechanics);
+      }
+
+      function toggleWarmupCollapsed(forceState = null) {
+        warmupCollapsed = forceState !== null ? forceState : !warmupCollapsed;
+        warmupDock.classList.toggle('collapsed', warmupCollapsed);
+        iconWarmupCollapse.innerHTML = warmupCollapsed
+          ? '<polyline points="6 9 12 15 18 9"/>'
+          : '<polyline points="18 15 12 9 6 15"/>';
+        requestAnimationFrame(updateMechanics);
+      }
+
+      async function enterWarmupMode() {
+        if (isWarmupMode) return;
+        if (isBookMode) exitBookMode();
+        closeDrawers();
+
+        // Flush any pending save on the active real draft before rolling in the fresh sheet
+        if (currentDraft) {
+          clearTimeout(saveTimer);
+          currentDraft.title = docTitleInput.value.trim() || 'Untitled Page';
+          currentDraft.content = editor.value;
+          currentDraft.updatedAt = Date.now();
+          await persistDraft(currentDraft);
+          savedDraftSnapshot = {
+            id: currentDraft.id,
+            selStart: editor.selectionStart || 0,
+            selEnd: editor.selectionEnd || 0
+          };
+        }
+
+        isWarmupMode = true;
+        document.body.classList.add('warmup-mode');
+        toggleWarmupCollapsed(false);
+
+        // Roll a completely fresh blank sheet onto the platen
+        editor.value = '';
+        editor.placeholder = 'Warm up freely—nothing here alters your drafts unless you save it...';
+        scrollOffset = 0;
+        bellRangOnLine = -1;
+        hideScrollControls();
+        updateWordCount();
+
+        statusDot.classList.remove('saving');
+        statusText.textContent = 'Warm-Up sheet';
+
+        // Load fresh prompt for active tab
+        if (warmupTab === 'words') shuffleWords();
+        else if (warmupTab === 'art') shuffleArtwork();
+        else shuffleBorrowedLine();
+        setWarmupTab(warmupTab);
+
+        requestAnimationFrame(() => {
+          updateMechanics();
+          editor.focus();
+        });
+      }
+
+      function exitWarmupMode(skipConfirm = false) {
+        if (!isWarmupMode) return;
+        if (!skipConfirm && editor.value.trim().length > 0) {
+          if (!confirm('Discard this warm-up sheet and return to your draft?')) return;
+        }
+
+        closeArtLightbox();
+        isWarmupMode = false;
+        document.body.classList.remove('warmup-mode');
+        editor.placeholder = 'Start typing...';
+        scrollOffset = 0;
+        hideScrollControls();
+
+        // Restore exact previous draft and cursor position
+        const targetId = (savedDraftSnapshot && savedDraftSnapshot.id) || (drafts[0] && drafts[0].id);
+        const found = drafts.find((d) => d.id === targetId) || drafts[0];
+        if (found) {
+          currentDraft = found;
+          docTitleInput.value = found.title;
+          editor.value = found.content;
+          updateWordCount();
+          const sStart = savedDraftSnapshot ? Math.min(found.content.length, savedDraftSnapshot.selStart) : found.content.length;
+          const sEnd = savedDraftSnapshot ? Math.min(found.content.length, savedDraftSnapshot.selEnd) : found.content.length;
+          editor.selectionStart = sStart;
+          editor.selectionEnd = sEnd;
+        }
+        statusDot.classList.remove('saving');
+        statusText.textContent = 'Saved locally';
+        savedDraftSnapshot = null;
+
+        requestAnimationFrame(() => {
+          updateMechanics();
+          editor.focus();
+        });
+      }
+
+      async function saveWarmupAsDraft() {
+        if (!isWarmupMode) return;
+        const content = editor.value;
+        if (!content.trim()) {
+          showToast('Type something first before saving');
+          return;
+        }
+
+        const dateLabel = new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        const promptHint = warmupTab === 'words' && currentWords.length
+          ? currentWords.map((x) => x.w).join(' / ')
+          : warmupTab === 'art' && currentArt && currentArt.title
+            ? currentArt.title.slice(0, 32)
+            : dateLabel;
+        const newTitle = `Warm-Up · ${promptHint}`;
+
+        const d = createDraftObject(newTitle, content);
+        drafts.push(d);
+        await persistDraft(d);
+
+        closeArtLightbox();
+        isWarmupMode = false;
+        document.body.classList.remove('warmup-mode');
+        editor.placeholder = 'Start typing...';
+        savedDraftSnapshot = null;
+
+        openDraft(d.id);
+        showToast('Saved warm-up to Drafts');
+      }
+
       // ==================== DRAFTS MANAGEMENT ====================
       function countWords(text) {
         const trimmed = text.trim();
@@ -3701,6 +4952,11 @@
       }
 
       function scheduleSave() {
+        if (isWarmupMode) {
+          statusDot.classList.add('saving');
+          statusText.textContent = editor.value.trim() ? 'Scratchpad · unsaved' : 'Warm-Up sheet';
+          return;
+        }
         if (!currentDraft) return;
         statusDot.classList.add('saving');
         statusText.textContent = 'Saving...';
@@ -3895,6 +5151,7 @@
       editor.addEventListener('input', () => {
         resetScrollToTypingLine(false);
         updateWordCount();
+        updateWordAnchorMatches();
         updateMechanics();
         scheduleSave();
       });
@@ -3914,6 +5171,7 @@
       // Trackpad & mouse wheel scrolling in Typewriter Mode
       window.addEventListener('wheel', (e) => {
         if (isBookMode) return;
+        if (artLightbox.classList.contains('open')) return;
         if (e.target.closest('.drawer')) return;
         if (backdrop.classList.contains('open')) return;
 
@@ -4054,6 +5312,19 @@
           return;
         }
 
+        if (mod && e.key.toLowerCase() === 'u') {
+          e.preventDefault();
+          if (isWarmupMode) exitWarmupMode(false);
+          else enterWarmupMode();
+          return;
+        }
+
+        if (artLightbox.classList.contains('open') && e.key === 'Escape') {
+          e.preventDefault();
+          closeArtLightbox();
+          return;
+        }
+
         if (isBookMode) {
           if (e.key === 'Escape') {
             if (bookPopover.classList.contains('open')) {
@@ -4073,6 +5344,10 @@
 
         if (mod && e.key.toLowerCase() === 'k') {
           e.preventDefault();
+          if (isWarmupMode) {
+            showToast('Finish or save your warm-up sheet first');
+            return;
+          }
           if (drawerDrafts.classList.contains('open')) closeDrawers();
           else { renderDraftsList(); openDrawer(drawerDrafts); draftSearch.focus(); }
         } else if (mod && e.key === ',') {
@@ -4084,12 +5359,68 @@
           printManuscript();
         } else if (mod && e.key.toLowerCase() === 's') {
           e.preventDefault();
-          scheduleSave();
-          showToast('Saved locally');
+          if (isWarmupMode) {
+            saveWarmupAsDraft();
+          } else {
+            scheduleSave();
+            showToast('Saved locally');
+          }
         } else if (e.key === 'Escape') {
           closeDrawers();
           editor.focus();
         }
+      });
+
+      // Warm-Up Mode Controls
+      btnWarmup.addEventListener('click', enterWarmupMode);
+      btnExitWarmup.addEventListener('click', () => exitWarmupMode(false));
+      btnKeepWarmup.addEventListener('click', saveWarmupAsDraft);
+
+      document.querySelectorAll('#warmup-tabs .warmup-tab').forEach((btn) => {
+        btn.addEventListener('click', () => setWarmupTab(btn.dataset.wmode));
+      });
+
+      btnWarmupShuffle.addEventListener('click', () => {
+        if (warmupTab === 'words') shuffleWords();
+        else if (warmupTab === 'art') shuffleArtwork();
+        else shuffleBorrowedLine();
+        editor.focus();
+      });
+
+      btnWarmupClear.addEventListener('click', () => {
+        if (!editor.value.trim()) return;
+        if (!confirm('Clear this warm-up sheet?')) return;
+        editor.value = '';
+        scrollOffset = 0;
+        hideScrollControls();
+        updateWordCount();
+        updateWordAnchorMatches();
+        updateMechanics();
+        statusDot.classList.remove('saving');
+        statusText.textContent = 'Warm-Up sheet';
+        editor.focus();
+      });
+
+      btnWarmupCollapse.addEventListener('click', () => toggleWarmupCollapsed());
+      warmupExpandLabel.addEventListener('click', () => toggleWarmupCollapsed(false));
+
+      artFrameBox.addEventListener('click', openArtLightbox);
+      btnLightboxClose.addEventListener('click', closeArtLightbox);
+      artLightbox.addEventListener('click', (e) => {
+        if (e.target === artLightbox) closeArtLightbox();
+      });
+
+      btnInsertLine.addEventListener('click', () => {
+        if (!currentLine || !currentLine.text) return;
+        const prefix = editor.value.length > 0 && !/\s$/.test(editor.value) ? '\n\n' : '';
+        editor.value = editor.value + prefix + currentLine.text + ' ';
+        editor.selectionStart = editor.selectionEnd = editor.value.length;
+        resetScrollToTypingLine(true);
+        updateWordCount();
+        updateWordAnchorMatches();
+        updateMechanics();
+        scheduleSave();
+        editor.focus();
       });
 
       // Typewriter HUD Buttons

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'studio-typewriter-v4';
+const CACHE_NAME = 'studio-typewriter-v5';
+const ART_CACHE = 'studio-typewriter-art-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -20,7 +21,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME && key !== ART_CACHE)
           .map((key) => caches.delete(key))
       )
     )
@@ -31,6 +32,31 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+
+  // Cache public-domain museum artwork images for offline Warm-Up Mode
+  const isMuseumImage =
+    url.hostname.includes('artic.edu') && url.pathname.includes('/iiif/') ||
+    url.hostname.includes('metmuseum.org') && url.pathname.includes('/CRDImages/');
+
+  if (isMuseumImage) {
+    event.respondWith(
+      caches.open(ART_CACHE).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          if (cached) return cached;
+          return fetch(event.request)
+            .then((response) => {
+              if (response && (response.status === 200 || response.type === 'opaque')) {
+                cache.put(event.request, response.clone());
+              }
+              return response;
+            })
+            .catch(() => cached);
+        })
+      )
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
